@@ -1,10 +1,18 @@
+import { readFileSync } from 'node:fs';
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
 import { ApiError } from './errors.js';
+
+// Документація читається з openapi.yaml при старті
+const spec = YAML.parse(readFileSync(new URL('../openapi.yaml', import.meta.url), 'utf8'));
 
 export function createApp(photoDir) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json()); // application/json (PATCH)
+
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Ресурс не знайдено')));
 
