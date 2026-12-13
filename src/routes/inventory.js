@@ -18,7 +18,23 @@ export function inventoryRouter(photoDir) {
 
   r.route('/:id')
     .get(async (req, res) => res.json(toItem(req, await findItem(parseId(req.params.id)))))
-    .all(methodNotAllowed('GET'));
+    .patch(async (req, res) => {
+      const id = parseId(req.params.id);
+      if (!req.is('application/json')) throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Очікується application/json');
+      const name = parseName(req.body.inventory_name, { required: false });
+      const description = parseDescription(req.body.description);
+      if (name === undefined && description === undefined) {
+        throw new ApiError(400, 'NOTHING_TO_UPDATE', 'Передайте inventory_name та/або description');
+      }
+      const row = await db.oneOrNone(
+        `UPDATE items SET name = COALESCE($2, name), description = COALESCE($3, description), updated_at = now()
+         WHERE id = $1 RETURNING *`,
+        [id, name ?? null, description ?? null],
+      );
+      if (!row) throw new ApiError(404, 'NOT_FOUND', 'Річ не знайдено');
+      res.json(toItem(req, row));
+    })
+    .all(methodNotAllowed('GET, PATCH'));
 
   return r;
 }
