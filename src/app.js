@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yaml';
@@ -12,6 +13,7 @@ export function createApp(photoDir) {
   app.disable('x-powered-by');
   app.use(express.json()); // application/json (PATCH)
 
+  app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)))); // RegisterForm.html, SearchForm.html
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Ресурс не знайдено')));
