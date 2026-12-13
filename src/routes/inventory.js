@@ -36,5 +36,26 @@ export function inventoryRouter(photoDir) {
     })
     .all(methodNotAllowed('GET, PATCH'));
 
+  r.route('/:id/photo')
+    .get(async (req, res) => {
+      const item = await findItem(parseId(req.params.id));
+      if (!item.photo_file) throw new ApiError(404, 'PHOTO_NOT_FOUND', 'У речі ще немає фото');
+      res.set({ 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' });
+      res.type(item.photo_mime).sendFile(join(photoDir, item.photo_file));
+    })
+    .put(uploadPhoto, async (req, res) => {
+      const id = parseId(req.params.id);
+      if (!req.file) throw new ApiError(400, 'PHOTO_REQUIRED', 'Передайте файл у полі photo (multipart/form-data)');
+      const old = await findItem(id);
+      const photo = await savePhoto(photoDir, req.file);
+      const row = await db.one(
+        'UPDATE items SET photo_file = $2, photo_mime = $3, updated_at = now() WHERE id = $1 RETURNING *',
+        [id, photo.name, photo.mime],
+      );
+      await removePhoto(photoDir, old.photo_file); // старе фото видаляємо лише після успішної заміни
+      res.json(toItem(req, row));
+    })
+    .all(methodNotAllowed('GET, PUT'));
+
   return r;
 }
