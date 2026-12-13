@@ -5,6 +5,7 @@ import multer from 'multer';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yaml';
 import { ApiError } from './errors.js';
+import { inventoryRouter } from './routes/inventory.js';
 import { formsRouter } from './routes/forms.js';
 import { errorPage } from './pages.js';
 
@@ -20,6 +21,7 @@ export function createApp(photoDir) {
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)))); // RegisterForm.html, SearchForm.html
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
   app.use(formsRouter(photoDir));
+  app.use('/inventory', inventoryRouter(photoDir));
 
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Ресурс не знайдено')));
 
