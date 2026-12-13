@@ -29,5 +29,18 @@ export function formsRouter(photoDir) {
     })
     .all(methodNotAllowed('POST'));
 
+  // Пошук: форма без файлу надсилається методом GET, дані — у рядку запиту
+  r.route('/search')
+    .get(async (req, res) => {
+      const id = parseId(req.query.id ?? '');
+      const withPhoto = req.query.includePhoto !== undefined; // вимкнений прапорець браузер не надсилає
+      const item = toItem(req, await findItem(id), { withPhoto });
+      res.format({
+        json: () => res.json(item),
+        html: () => res.send(itemPage('Результат пошуку', item)),
+      });
+    })
+    .all(methodNotAllowed('GET'));
+
   return r;
 }
