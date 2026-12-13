@@ -14,9 +14,14 @@ services:
   app:
     build: .
     env_file: .env
+    # режим розробки: nodemon + інспектор; аргументи командного рядка беруться з .env
+    command: ["sh", "-c", "npm run dev -- --host \"$$HOST\" --port \"$$PORT\" --cache \"$$CACHE_DIR\""]
     ports:
       - "8080:8080"
+      - "127.0.0.1:9229:9229"
     volumes:
+      - .:/app               # код з диска: nodemon бачить зміни без перезбирання образу
+      - /app/node_modules    # залежності лишаються з образу, а не з Windows
       - photos:/data/photos  # фото переживають docker compose down
     depends_on:
       db:
