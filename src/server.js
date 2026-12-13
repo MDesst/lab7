@@ -20,5 +20,5 @@ const { db } = await import('./db.js');
 await db.one('SELECT 1 AS ok'); // сервер стартує лише з робочою базою
 
 createApp(photoDir).listen(Number(port), host, () => {
-  console.log(`Сервер: http://${host}:${port}, фото: ${photoDir}`);
+  console.log(`Сервер: http://${host}:${port}, Swagger UI: /docs, фото: ${photoDir}`);
 });
