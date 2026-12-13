@@ -5,6 +5,11 @@
 ## Запуск
 1. `cp .env.sample .env` і задати власний пароль у `POSTGRES_PASSWORD`.
 2. `docker compose up --build`
+3. Форми: http://localhost:8080/RegisterForm.html і http://localhost:8080/SearchForm.html
+4. Документація Swagger UI: http://localhost:8080/docs
+
+Сервер у контейнері запускається через `nodemon` з інспектором Node.js (`--inspect=0.0.0.0:9229`,
+порт опубліковано лише на `127.0.0.1:9229`): зміна файлу в `src/` перезапускає сервер без перезбирання образу.
 
 Аргументи командного рядка (усі обов'язкові, у контейнері беруться з `.env`):
 
@@ -13,6 +18,11 @@
 | `-h, --host <address>` | адреса сервера (`HOST`) |
 | `-p, --port <number>` | порт (`PORT`) |
 | `-c, --cache <path>` | директорія для фото (`CACHE_DIR`), створюється під час запуску |
+
+## Postman
+Колекція `collection.json`: адреса сервера — змінна колекції `baseUrl`, файли для завантаження лежать у `samples/`
+(у запитах вказано шлях `C:\Users\Acer\Desktop\lab7\samples\...`; на іншому комп'ютері його треба змінити).
+Запити виконуються по черзі (Run collection): перший POST /register зберігає `itemId`.
 
 ## Таблиця API
 
