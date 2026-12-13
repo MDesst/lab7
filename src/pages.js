@@ -2,7 +2,7 @@
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const layout = (title, body) => `<!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"><title>${esc(title)}</title></head>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title></head>
 <body><h2>${esc(title)}</h2>${body}
 <p><a href="/RegisterForm.html">Реєстрація</a> | <a href="/SearchForm.html">Пошук</a> | <a href="/inventory">Усі речі (JSON)</a></p>
 </body></html>`;
