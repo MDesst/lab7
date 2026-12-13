@@ -34,7 +34,13 @@ export function inventoryRouter(photoDir) {
       if (!row) throw new ApiError(404, 'NOT_FOUND', 'Річ не знайдено');
       res.json(toItem(req, row));
     })
-    .all(methodNotAllowed('GET, PATCH'));
+    .delete(async (req, res) => {
+      const row = await db.oneOrNone('DELETE FROM items WHERE id = $1 RETURNING photo_file', [parseId(req.params.id)]);
+      if (!row) throw new ApiError(404, 'NOT_FOUND', 'Річ не знайдено');
+      await removePhoto(photoDir, row.photo_file); // фото без речі нікому не потрібне
+      res.status(204).end();
+    })
+    .all(methodNotAllowed('GET, PATCH, DELETE'));
 
   r.route('/:id/photo')
     .get(async (req, res) => {
